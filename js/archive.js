@@ -438,11 +438,11 @@ function update_cloud(position, boxes) {
     };
 
     // once alive, carried a little by slow currents: waves that depend on where the issue is, so issues near each other
-    // drift together (up to about 6 px; 14:36, the author: "amb menys moviment")
+    // drift together (up to about 3 px; 14:36, the author: "amb menys moviment"; 16:28, AI at the author's request: "encara més subtil")
     const current_x = Math.sin(place.y * 0.006 + time * 0.12) + 0.6 * Math.sin((place.x + place.y) * 0.004 - time * 0.08);
     const current_y = Math.sin(place.x * 0.005 - time * 0.1) + 0.6 * Math.cos((place.x - place.y) * 0.0045 + time * 0.09);
-    place.x = place.x + (current_x / 1.6) * 6 * issue.alive;
-    place.y = place.y + (current_y / 1.6) * 6 * issue.alive;
+    place.x = place.x + (current_x / 1.6) * 3 * issue.alive;
+    place.y = place.y + (current_y / 1.6) * 3 * issue.alive;
 
     // 6. The texts on the screen push it out of their way
     for (const box of boxes) {
@@ -1511,8 +1511,8 @@ function place_issues(position) {
     float_weight = float_weight * issue.alive;   // a dot of the grid that has not come alive yet stays still
     if (float_weight > 0 && !archive_reduce_motion) {
       const phase = i * 2.399;   // the golden angle, so neighbours do not move together
-      issue.x = issue.x + Math.sin(float_time * 0.4 + phase) * 1.5 * float_weight;   // smaller and slower since 14:36
-      issue.y = issue.y + Math.cos(float_time * 0.3 + phase * 1.3) * 1.5 * float_weight;
+      issue.x = issue.x + Math.sin(float_time * 0.25 + phase) * 0.7 * float_weight;   // smaller and slower since 14:36, again at 16:28
+      issue.y = issue.y + Math.cos(float_time * 0.2 + phase * 1.3) * 0.7 * float_weight;
     }
 
     // the colour: soft in the cloud, grey in the block and the timeline, the colour of its newspaper on the map;

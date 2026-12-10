@@ -210,7 +210,8 @@ function draw_difference(container_id, old_word, new_word, old_key, new_key) {
       const quote = quote_near(winner, i);
       if (old_values[i] + new_values[i] > 0 && quote !== null) {
         html = html + "<p class='tip-quote' style='border-color:" + winner_colour + "'>“" + quote.text + "”</p>";
-        html = html + "<div class='tip-source'>" + format_month(new Date(quote.date + "T00:00:00")) + " · " + quote.newspaper + " · machine-read, not checked</div>";
+        // 16:30 (AI, Claude Opus 5.5, Claude Code, at the author's request): "machine-read, not checked" moved to the method section
+        html = html + "<div class='tip-source'>" + format_month(new Date(quote.date + "T00:00:00")) + " · " + quote.newspaper + "</div>";
       }
       show_tooltip(event, html);
     })

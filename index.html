@@ -79,7 +79,8 @@
     <div class="step card" data-layout="cloud">
       <!-- texts of the four cards and the two captions: proposed with AI (Claude Opus 5.5, Claude Code, 2026-12-10, 14:08) from the
            author's structure (context, the newspapers as a source, the project lets us count), to be revised by the author -->
-      <p>The separation from Great Britain was a long and uneven process. How opinion in the colonies shifted over its course is difficult to establish, since the views of most colonists were never recorded.</p>
+      <!-- 16:28 (AI, at the author's request): the colonies named in the first sentence, so the second does not repeat them -->
+      <p>The separation of the thirteen colonies from Great Britain was a long and uneven process. How opinion shifted over its course is difficult to establish, since the views of most colonists were never recorded.</p>
     </div>
     <div class="step card" data-layout="cloud">
       <p>Part of that shift, however, was set down in print. Each week the colonial newspapers carried news, correspondence and debate on the conflict, and many of their issues survive.</p>
@@ -177,7 +178,7 @@
     <div id="tug-united" class="chart tug-chart" data-old="united colonies" data-new="united states"></div>
   </section>
 
-  <p class="note">A &ldquo;text&rdquo; is one block of print: a paragraph, a letter, a notice. Monthly values are averaged over three months. Quotations are machine-read and shortened. In the two charts of land and people each line is the share of texts with any word of that side, from Merritt&rsquo;s list (1965). Merritt read every text; here only the words are counted, without their context, so a word may refer to other lands or other people. <b>Not yet checked</b> by reading a sample of texts.</p>
+  <!-- the note on texts and Merritt's lists moved to the method (AI, 2026-12-10, 16:28, at the author's request) -->
 </main>
 
 <div id="word-tooltip" class="word-tooltip" hidden></div>
@@ -199,41 +200,62 @@
 </section>
 
 
-<!-- 6. The method and the sources, a plain section after the search: one larger sentence on the measure, three cards (limits,
-     data, AI) and the references in small print. Rewritten with AI (Claude Opus 5.5, Claude Code, 2026-12-10, 14:59) at the
-     author's request, from the former method article and credits (shortened, no new claims); PLAN.md, hand-in spec, point 11. -->
+<!-- 6. The method and the sources, a plain section after the search. Rewritten with AI (Claude Opus 5.5, Claude Code, 2026-12-10, 14:59)
+     at the author's request, from the former method article and credits (shortened, no new claims); PLAN.md, hand-in spec, point 11.
+     16:28 (AI, at the author's request): one block instead of three cards, a label on the left and the text on the right; the note
+     under the charts of the words moved here; the card on AI and the link to the code removed from the page (the README keeps them). -->
 <section class="method" id="method">
   <h2>Method and sources</h2>
   <p class="method-lead">Every curve is the share of a month&rsquo;s texts that contain a word, with the spellings of the time: a share and not a total, because some months have many more pages than others. The idea comes from Richard Merritt, who counted the words of the newspapers by hand (1965); the pair <i>colonies</i> / <i>states</i> from Elisabetta Cecconi (2021).</p>
 
-  <div class="method-cards">
-    <div class="method-card">
-      <h3>Limits</h3>
-      <ul>
-        <li>What printers chose to print, not what every colonist thought.</li>
-        <li>An uneven archive: 7 newspapers in 1775, 16 in 1776.</li>
-        <li>Reprints count each time; the computer misreads some words.</li>
-        <li>Newspapers of towns held by the British are not separated.</li>
-        <li>Not yet checked by reading a sample: leads, not findings.</li>
-      </ul>
+  <dl class="method-list">
+    <div class="method-row">
+      <dt>Texts</dt>
+      <dd>A &ldquo;text&rdquo; is one block of print: a paragraph, a letter, a notice. Monthly values are averaged over three months.</dd>
     </div>
-    <div class="method-card">
-      <h3>Data</h3>
-      <ul>
-        <li><a href="https://www.loc.gov/collections/chronicling-america/">Chronicling America</a>, Library of Congress</li>
-        <li>Revolution Crossroads: <a href="https://huggingface.co/datasets/RevolutionCrossroads/loc_chronicling_america_1770-1810">pages</a> and <a href="https://huggingface.co/datasets/RevolutionCrossroads/RevX_OCR_results">texts</a></li>
-        <li><a href="https://digital.newberry.org/ahcb/">Atlas of Historical County Boundaries</a>, Newberry Library</li>
-        <li><a href="https://github.com/topojson/world-atlas">world-atlas</a> (Natural Earth), coastline</li>
-      </ul>
+    <!-- 16:30 (AI, at the author's request): the note on quotations, formerly in the hover of the charts -->
+    <div class="method-row">
+      <dt>Quotations</dt>
+      <dd>The quotations shown when hovering over the charts are literal transcriptions taken from the text of the dataset, shortened. That text was read by machine, so it may contain errors, and it has not yet been checked against the page images.</dd>
     </div>
-    <div class="method-card">
-      <h3>AI</h3>
-      <p>The word counts come from the author&rsquo;s notebooks; the code of this site was written with AI from his specifications.</p>
-      <p><a href="https://github.com/dv-majorstudio-1/revolution-crossroads">Code, data and the full log</a></p>
+    <div class="method-row">
+      <dt>Land and people</dt>
+      <dd>In these two charts each line is the share of texts with any word of that side, from Merritt&rsquo;s list. Merritt read every text; here only the words are counted, without their context, so a word may refer to other lands or other people.</dd>
     </div>
-  </div>
-
-  <p class="method-references">Merritt, &ldquo;The Emergence of American Nationalism: A Quantitative Approach,&rdquo; <em>American Quarterly</em> 17, no. 2 (1965). Cecconi, &ldquo;From &lsquo;British Subjects&rsquo; to &lsquo;American People&rsquo;,&rdquo; <em>Token</em> 12 (2021). Continental Congress, <em>A Declaration by the Representatives of the United Colonies of North-America</em> (6 July 1775).</p>
+    <div class="method-row">
+      <dt>Limits</dt>
+      <dd>
+        <ul>
+          <li>What printers chose to print, not what every colonist thought.</li>
+          <li>An uneven archive: 7 newspapers in 1775, 16 in 1776.</li>
+          <li>Reprints count each time; the computer misreads some words.</li>
+          <li>Newspapers of towns held by the British are not separated.</li>
+          <li>Not yet checked by reading a sample of texts: leads, not findings.</li>
+        </ul>
+      </dd>
+    </div>
+    <div class="method-row">
+      <dt>Data</dt>
+      <dd>
+        <ul>
+          <li><a href="https://www.loc.gov/collections/chronicling-america/">Chronicling America</a>, Library of Congress</li>
+          <li>Revolution Crossroads: <a href="https://huggingface.co/datasets/RevolutionCrossroads/loc_chronicling_america_1770-1810">pages</a> and <a href="https://huggingface.co/datasets/RevolutionCrossroads/RevX_OCR_results">texts</a></li>
+          <li><a href="https://digital.newberry.org/ahcb/">Atlas of Historical County Boundaries</a>, Newberry Library</li>
+          <li><a href="https://github.com/topojson/world-atlas">world-atlas</a> (Natural Earth), coastline</li>
+        </ul>
+      </dd>
+    </div>
+    <div class="method-row">
+      <dt>References</dt>
+      <dd>
+        <ul class="method-references">
+          <li>Merritt, Richard L. &ldquo;The Emergence of American Nationalism: A Quantitative Approach.&rdquo; <em>American Quarterly</em> 17, no. 2 (1965).</li>
+          <li>Cecconi, Elisabetta. &ldquo;From &lsquo;British Subjects&rsquo; to &lsquo;American People&rsquo;.&rdquo; <em>Token</em> 12 (2021).</li>
+          <li>Continental Congress. <em>A Declaration by the Representatives of the United Colonies of North-America.</em> 6 July 1775.</li>
+        </ul>
+      </dd>
+    </div>
+  </dl>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
