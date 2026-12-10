@@ -1,52 +1,247 @@
 <!DOCTYPE html>
-<!-- Written with AI (Claude Opus 5.5, Claude Code, 2026-12-10), at the author's request: a temporary "work in progress"
-     page for the public link (GitHub Pages, from the repository root) until the final site is published.
-     Same colours and fonts as site/css/style.css. Exception "the final version" in AGENTS.md. -->
+<!-- Written with AI (Claude Opus 5.5, Claude Code, 2026-12-09), from the prototype ai/explorations/index.html (iteration 7 of
+     product-spec.md), at the author's request. Exception "the final version" in AGENTS.md; spec in PLAN.md, "Spec: the final version".
+     Data: site/data/, made by notebooks/06_site_data.ipynb. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The break with Britain · Revolution Crossroads</title>
-<meta name="robots" content="noindex">
-<!-- IM Fell English and IBM Plex, open licence (SIL OFL), from Google Fonts -->
+<!-- IBM Plex (text and numbers), IM Fell English (titles and dates) and Cormorant Garamond (the hero, AI 2026-12-10, PLAN.md point 10), open licence (SIL OFL), from Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=IBM+Plex+Mono&display=swap">
-<style>
-  html, body {
-    margin: 0;
-    height: 100%;
-    background: #0e0d0c;
-    color: #ece7de;
-  }
-  main {
-    min-height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 0 clamp(24px, 6vw, 96px);
-    box-sizing: border-box;
-  }
-  h1 {
-    font-family: "IM Fell English", "Iowan Old Style", Georgia, serif;
-    font-weight: 400;
-    font-size: clamp(2rem, 5vw, 3.6rem);
-    line-height: 1.1;
-    max-width: 18ch;
-    margin: 0 0 1.2rem;
-  }
-  p {
-    font-family: "IBM Plex Mono", "SF Mono", Menlo, monospace;
-    font-size: 0.9rem;
-    color: #8f887d;
-    margin: 0;
-  }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=IM+Fell+English&family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main>
-  <h1>The break with Britain in the newspapers of the thirteen colonies</h1>
-  <p>Work in progress · Live on presentation day</p>
+
+<!-- 1. Hero (rewritten with AI, Claude Opus 5.5, Claude Code, 2026-12-10, at the author's request; PLAN.md, hand-in spec, point 7):
+     one square grey video (United Colonies -> these United States), framed, coloured and textured by the page (style.css, hero.js).
+     It plays once and stays on its last frame; the replay button plays it again.
+     Cover K09 (changed with AI, Claude Opus 5.5, Claude Code, 2026-12-10, 16:06, at the author's request, from
+     ai/explorations/07-hero-type/k09.html; PLAN.md point 10): the pages start with the first mouse move, the video zooms out,
+     and when it ends the shades, the title at the top left and the bar at the bottom fade in together. -->
+<header class="hero" id="hero">
+  <div class="hero-stage" aria-hidden="true">
+    <div class="hero-frame" id="hero-frame">
+      <div class="hero-film">
+        <video class="hero-video" id="hero-video" muted playsinline preload="auto"
+               data-large="media/hero_2400.mp4" data-small="media/hero_1200.mp4"
+               data-large-start="media/hero_start_2400.jpg" data-small-start="media/hero_start_1200.jpg"
+               data-large-end="media/hero_end_2400.jpg" data-small-end="media/hero_end_1200.jpg"></video>
+        <div class="hero-texture"></div>
+      </div>
+    </div>
+    <div class="hero-tint hero-tint-multiply" id="hero-tint-multiply"></div>
+    <div class="hero-tint hero-tint-screen" id="hero-tint-screen"></div>
+    <div class="hero-dim" id="hero-dim"></div>
+  </div>
+  <p class="visually-hidden">A video: newspaper pages of 1775 and 1776, one after the other, faster and faster, with the words United Colonies, until one says these United States.</p>
+  <div class="hero-words">
+    <div class="hero-shade"></div>
+    <div class="hero-title">
+      <h1>The break with Britain in the newspapers of the thirteen colonies</h1>
+      <p class="hero-years">1770 – 1783</p>
+    </div>
+    <div class="hero-bar">
+      <p class="hero-name">Revolution Crossroads</p>
+      <nav class="hero-nav" aria-label="Sections">
+        <a href="#archive">The archive</a>
+        <a href="#words">The words</a>
+        <a href="#search">Search a word</a>
+        <a href="#method">Method</a>
+      </nav>
+    </div>
+  </div>
+  <button class="hero-replay" id="hero-replay" type="button" aria-label="Play the video again" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+
+
+<!-- 2 and 3. The three texts and the archive: a fixed stage with the issues, and the steps that scroll over it.
+     js/archive.js reads how far the steps have scrolled and moves the issues to match. -->
+<section class="scrolly" id="archive">
+  <div class="stage" id="stage">
+    <svg id="map" aria-hidden="true"></svg>
+    <canvas id="pages" aria-label="Every surviving issue of the newspapers of 1770–1783, one rectangle per issue"></canvas>
+    <svg id="labels" aria-hidden="true"></svg>
+    <div class="tooltip" id="tooltip" hidden></div>
+  </div>
+
+  <!-- The steps (structure from the author, 2026-12-09, 22:54). data-layout says what the issues do while the step is on screen:
+       cloud (they float around the texts, js/archive.js section 4), block (they turn grey), timeline, map.
+       Draft texts written with AI (Claude Opus 5.5, Claude Code, 2026-12-09), from the author's structure and notes, at the author's request;
+       to be revised by the author. Figures checked against site/data/archive.json and words.json.
+       2026-12-10, 13:50 (AI, at the author's request, PLAN.md point 9): no newspaper page behind the first card; the cards are centred,
+       and the issues float around them like water, from the second card on (13:58: none behind the first). -->
+  <div class="steps" id="steps">
+    <div class="step card" data-layout="cloud">
+      <!-- texts of the four cards and the two captions: proposed with AI (Claude Opus 5.5, Claude Code, 2026-12-10, 14:08) from the
+           author's structure (context, the newspapers as a source, the project lets us count), to be revised by the author -->
+      <p>The separation from Great Britain was a long and uneven process. How opinion in the colonies shifted over its course is difficult to establish, since the views of most colonists were never recorded.</p>
+    </div>
+    <div class="step card" data-layout="cloud">
+      <p>Part of that shift, however, was set down in print. Each week the colonial newspapers carried news, correspondence and debate on the conflict, and many of their issues survive.</p>
+    </div>
+    <div class="step card" data-layout="cloud">
+      <p>Through the Revolution Crossroads project, the Smithsonian Institution and the Library of Congress have digitised these newspapers and transcribed their text by machine. Their vocabulary can therefore be counted month by month, across 4,167 issues of 34 newspapers printed between 1770 and 1783. Each point on this page is one of those issues.</p>
+    </div>
+    <!-- the last card: the issues turn grey behind it, and leave for the timeline when it goes -->
+    <div class="step card" data-layout="block">
+      <p>The archive holds only the issues that survived. Before the words are counted, it is worth considering what it contains.</p>
+    </div>
+    <!-- 14:31, the author: after each caption, one screen with the view alone; then the map goes up with the page.
+         14:36: the timeline and the map do not react to the text, so their captions are at the bottom left again (step view) -->
+    <div class="step view" data-layout="timeline">
+      <p>Each row is a newspaper and each mark an issue. Most appeared weekly. The record is uneven across the years: seven newspapers survive for 1775, sixteen for 1776.</p>
+    </div>
+    <div class="step spacer" data-layout="timeline"></div>
+    <div class="step view" data-layout="map">
+      <p>They were printed in twelve towns, from Portsmouth, New Hampshire, to Charleston, South Carolina.</p>
+    </div>
+    <div class="step spacer" data-layout="map"></div>
+  </div>
+</section>
+
+<div class="viewer" id="viewer" hidden>
+  <div class="viewer-box">
+    <button type="button" class="close" id="viewer-close" aria-label="Close">×</button>
+    <div class="viewer-meta" id="viewer-meta"></div>
+    <div class="viewer-pages" id="viewer-pages"></div>
+  </div>
+</div>
+
+
+<!-- 4. The words: one guided sequence of three pairs, then Merritt's five groups as a detail (js/merritt.js, data/merritt.json).
+     Rebuilt with AI (Claude Opus 5.5, Claude Code, 2026-12-10) at the author's request (PLAN.md, "changes for the hand-in of 10 December"):
+     the two former sections ("From colonies to states" and Merritt's pairs) were the same argument twice; now each pair is
+     one chart, one sentence and one quotation. Colour code for the whole page: green (--old) the word of the tie with Britain, buff (--new) the word of independence.
+     Sentences checked against data/merritt.json (ai/tool-scripts/2026-12-10_pair_crossings.py); quotations kept from the former section. -->
+<main class="words" id="words">
+  <div class="section-head">
+    <h2>The words</h2>
+    <p>Each chart follows two words, or two kinds of names, month by month, 1770&ndash;1783. The space between the two lines takes the colour of the word used more:
+      <span class="w-old">green</span> for the word of the tie with Britain, <span class="w-new">buff</span> for the word of independence. Hover a month to read a text of that month.</p>
+  </div>
+
+  <section class="pair">
+    <h3>Reconciliation or independence</h3>
+    <p class="how">The two words show whether the papers still hoped to settle the quarrel with Britain or wanted to leave it.</p>
+    <div class="names-sides"><p class="names-words"><span class="term w-old">reconciliation</span> <span class="term w-new">independence</span></p></div>
+    <div id="tug-reconciliation" class="chart tug-chart" data-old="reconciliation" data-new="independence"></div>
+  </section>
+
+  <!-- "colonies or states" removed (2026-12-10, 13:21, the author: "no repetim contingut, que cada gràfic aporti una cosa diferent"):
+       "colonies" is already the main British name in the names charts below. -->
+
+
+  <!-- Merritt's names, for the land and for the people (AI, Claude Opus 5.5, Claude Code, 2026-12-10, at the author's request).
+       13:17: the same difference chart as the pairs, land and people apart (Merritt). 13:26: the author puts the land / people split
+       first ("British or American names" was not understood): one block each, the lines named with their most used words
+       instead of "British names" / "American names"; the full list of each side in the hover. Data: merritt.json (notebook 06, section 8).
+       13:48 (PLAN.md): "Words used to name ...". 13:55: every chart has a headline and one explaining sentence; the names
+       charts list every word of each side (all the words that appear at least once, most used first).
+       13:58: the words grouped under "British" and "American"; no line names at the right end of these two charts.
+       14:00 (the author): "land" and "people" without "the", and a sentence and a note saying it is a count of words from
+       Merritt's list, without their context.
+       14:05 (the author): one layout for the four charts: a plain headline, one sentence, the words of the two sides in two
+       aligned columns, the chart; no quotations under the charts, no line names at the right end.
+       14:08 (the author): the American column started near the Declaration line and seemed tied to it; the sides are now
+       stacked rows at the left (side name, then its words), and the two pairs show their two words on one line. -->
+  <section class="pair">
+    <h3>Words used to name land</h3>
+    <p class="how">Each line counts how often the words of its side appear, taken from Richard Merritt&rsquo;s list, whatever land they refer to.</p>
+    <div class="names-sides">
+      <div class="names-side"><p class="names-side-label w-old">British</p><p class="names-words"><span class="term w-old">colonies</span> <span class="term w-old">provinces</span> <span class="term w-old">British America</span> <span class="term w-old">His Majesty&rsquo;s colonies</span> <span class="term w-old">English colonies</span> <span class="term w-old">British North America</span></p></div>
+      <div class="names-side"><p class="names-side-label w-new">American</p><p class="names-words"><span class="term w-new">America</span> <span class="term w-new">the continent</span> <span class="term w-new">North America</span> <span class="term w-new">American colonies</span> <span class="term w-new">United Colonies</span> <span class="term w-new">colonies in America</span></p></div>
+    </div>
+    <div id="tug-names-land" class="chart tug-chart" data-kind="land" data-old="British names" data-new="American names" data-old-key="land british" data-new-key="land american"></div>
+  </section>
+
+  <section class="pair">
+    <h3>Words used to name people</h3>
+    <p class="how">The same count for words that name groups of people, whatever group they refer to.</p>
+    <div class="names-sides">
+      <div class="names-side"><p class="names-side-label w-old">British</p><p class="names-words"><span class="term w-old">colonists</span> <span class="term w-old">provincials</span> <span class="term w-old">His Majesty&rsquo;s subjects in America</span> <span class="term w-old">Royal Americans</span> <span class="term w-old">British Americans</span></p></div>
+      <div class="names-side"><p class="names-side-label w-new">American</p><p class="names-words"><span class="term w-new">Americans</span> <span class="term w-new">continentals</span> <span class="term w-new">North Americans</span> <span class="term w-new">American colonists</span></p></div>
+    </div>
+    <div id="tug-names-people" class="chart tug-chart" data-kind="people" data-old="British names" data-new="American names" data-old-key="people british" data-new-key="people american"></div>
+  </section>
+
+
+  <section class="pair">
+    <h3>United Colonies or United States</h3>
+    <p class="how">The Congress called the union the United Colonies until it adopted the name United States in September 1776.</p>
+    <div class="names-sides"><p class="names-words"><span class="term w-old">United Colonies</span> <span class="term w-new">United States</span></p></div>
+    <div id="tug-united" class="chart tug-chart" data-old="united colonies" data-new="united states"></div>
+  </section>
+
+  <p class="note">A &ldquo;text&rdquo; is one block of print: a paragraph, a letter, a notice. Monthly values are averaged over three months. Quotations are machine-read and shortened. In the two charts of land and people each line is the share of texts with any word of that side, from Merritt&rsquo;s list (1965). Merritt read every text; here only the words are counted, without their context, so a word may refer to other lands or other people. <b>Not yet checked</b> by reading a sample of texts.</p>
 </main>
+
+<div id="word-tooltip" class="word-tooltip" hidden></div>
+
+
+<!-- 5. The search: the same measure for any word (js/search.js). Its data is loaded only when the reader comes near. -->
+<section class="search" id="search">
+  <h2>Search any word</h2>
+  <p class="search-lead">The same measure, month by month, for every word that appears in at least 50 texts of 1770–1783.</p>
+  <form id="search-form" class="search-form" autocomplete="off">
+    <input id="search-input" type="search" list="suggestions" placeholder="liberty, tea, slavery…" aria-label="Word to search" disabled>
+    <datalist id="suggestions"></datalist>
+    <button type="submit" disabled>Search</button>
+  </form>
+  <p class="search-small">One word at a time. Click a word to remove it.</p>
+  <p id="search-message" class="message" aria-live="polite"></p>
+  <div id="chips" class="chips"></div>
+  <div id="chart-search" class="chart"></div>
+</section>
+
+
+<!-- 6. The method and the sources, a plain section after the search: one larger sentence on the measure, three cards (limits,
+     data, AI) and the references in small print. Rewritten with AI (Claude Opus 5.5, Claude Code, 2026-12-10, 14:59) at the
+     author's request, from the former method article and credits (shortened, no new claims); PLAN.md, hand-in spec, point 11. -->
+<section class="method" id="method">
+  <h2>Method and sources</h2>
+  <p class="method-lead">Every curve is the share of a month&rsquo;s texts that contain a word, with the spellings of the time: a share and not a total, because some months have many more pages than others. The idea comes from Richard Merritt, who counted the words of the newspapers by hand (1965); the pair <i>colonies</i> / <i>states</i> from Elisabetta Cecconi (2021).</p>
+
+  <div class="method-cards">
+    <div class="method-card">
+      <h3>Limits</h3>
+      <ul>
+        <li>What printers chose to print, not what every colonist thought.</li>
+        <li>An uneven archive: 7 newspapers in 1775, 16 in 1776.</li>
+        <li>Reprints count each time; the computer misreads some words.</li>
+        <li>Newspapers of towns held by the British are not separated.</li>
+        <li>Not yet checked by reading a sample: leads, not findings.</li>
+      </ul>
+    </div>
+    <div class="method-card">
+      <h3>Data</h3>
+      <ul>
+        <li><a href="https://www.loc.gov/collections/chronicling-america/">Chronicling America</a>, Library of Congress</li>
+        <li>Revolution Crossroads: <a href="https://huggingface.co/datasets/RevolutionCrossroads/loc_chronicling_america_1770-1810">pages</a> and <a href="https://huggingface.co/datasets/RevolutionCrossroads/RevX_OCR_results">texts</a></li>
+        <li><a href="https://digital.newberry.org/ahcb/">Atlas of Historical County Boundaries</a>, Newberry Library</li>
+        <li><a href="https://github.com/topojson/world-atlas">world-atlas</a> (Natural Earth), coastline</li>
+      </ul>
+    </div>
+    <div class="method-card">
+      <h3>AI</h3>
+      <p>The word counts come from the author&rsquo;s notebooks; the code of this site was written with AI from his specifications.</p>
+      <p><a href="https://github.com/dv-majorstudio-1/revolution-crossroads">Code, data and the full log</a></p>
+    </div>
+  </div>
+
+  <p class="method-references">Merritt, &ldquo;The Emergence of American Nationalism: A Quantitative Approach,&rdquo; <em>American Quarterly</em> 17, no. 2 (1965). Cecconi, &ldquo;From &lsquo;British Subjects&rsquo; to &lsquo;American People&rsquo;,&rdquo; <em>Token</em> 12 (2021). Continental Congress, <em>A Declaration by the Representatives of the United Colonies of North-America</em> (6 July 1775).</p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/words.js"></script>
+<script src="js/merritt.js"></script>
+<script src="js/search.js"></script>
+<script src="js/archive.js"></script>
 </body>
 </html>
