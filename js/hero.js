@@ -144,6 +144,14 @@ function colour_video(side) {
     hero_film.classList.remove("inverted");
     dark = read_colour(read_variable("--original-ink"));
     light = read_colour(read_variable("--original-paper"));
+  } else if (tint === "sides-on-paper") {
+    // the light mode (AI, Claude Opus 5.5, 2026-12-11, PLAN.md "Spec: light mode"): not inverted, the paper of the page,
+    // and the ink of the newspaper tinted with the side colour
+    hero_film.classList.remove("inverted");
+    light = read_colour("var(--paper)");
+    dark = read_colour("var(--ink)");
+    const strength = parseFloat(read_variable("--tint-strength"));
+    dark = mix(dark, read_colour("var(--" + side + ")"), strength);
   } else {
     hero_film.classList.add("inverted");
     dark = read_colour("var(--paper)");
@@ -162,6 +170,15 @@ function colour_video(side) {
   tint_screen.style.backgroundColor = as_css(dark);
   tint_multiply.style.backgroundColor = as_css(step);
 }
+
+
+// when the reader changes the light / dark mode, colour the video again with the same side
+// (AI, Claude Opus 5.5, 2026-12-11, PLAN.md "Spec: light mode"; js/theme.js sends the event)
+window.addEventListener("themechange", function () {
+  if (side_now !== "") {
+    colour_video(side_now);
+  }
+});
 
 
 // 6. The side follows the video: British ("old") until the first United States page, American ("new") after
@@ -340,3 +357,38 @@ window.addEventListener("scroll", function () {
   requestAnimationFrame(update_leave);
 }, { passive: true });
 update_leave();
+
+
+// 10. The menu on phones (AI, Claude Opus 5.5, Claude Code, 2026-12-11, 13:10, at the author's request; PLAN.md "Spec: the
+//     menu of the hero, and a responsive audit"). The "Menu" button of the hero opens the panel of the sections; a section,
+//     the close button or Escape closes it. aria-expanded tells screen readers whether the panel is open.
+const menu_button = document.getElementById("menu-button");
+const menu_panel = document.getElementById("menu-panel");
+const menu_close = document.getElementById("menu-close");
+
+function open_menu() {
+  menu_panel.hidden = false;
+  menu_button.setAttribute("aria-expanded", "true");
+  menu_close.focus();
+}
+
+function close_menu() {
+  menu_panel.hidden = true;
+  menu_button.setAttribute("aria-expanded", "false");
+}
+
+menu_button.addEventListener("click", open_menu);
+menu_close.addEventListener("click", function () {
+  close_menu();
+  menu_button.focus();
+});
+// a click on a section closes the panel; the browser then goes to the section as usual
+for (const link of menu_panel.querySelectorAll("a")) {
+  link.addEventListener("click", close_menu);
+}
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape" && !menu_panel.hidden) {
+    close_menu();
+    menu_button.focus();
+  }
+});
